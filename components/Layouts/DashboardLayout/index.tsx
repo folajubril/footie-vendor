@@ -10,8 +10,8 @@ import CustomersIcon from '@/components/SVG/customersIcon';
 import AnalyticsIcon from '@/components/SVG/analyticsIcon';
 import SettingsIcon from '@/components/SVG/settingsIcon';
 import SupportIcon from '@/components/SVG/supportIcon';
-import React, { useState } from 'react';
-import { useRouter } from "next/navigation";
+import React from 'react';
+import { useRouter, usePathname } from "next/navigation";
 
 import SidebarVerificationCard from '@/components/Dashboard/SidebarVerificationCard';
 
@@ -22,7 +22,8 @@ interface DashboardLayoutProps {
 
 export default function DashboardLayout({ children, isVerified = true }: DashboardLayoutProps) {
     const router = useRouter(); // existing
-    const [activeItem, setActiveItem] = useState('dashboard');
+    const pathname = usePathname();
+    const activeItem = pathname?.split('/')[1] || 'dashboard';
 
     const navItems = [
         { name: 'Dashboard', id: 'dashboard', icon: DashboardIcon, path: '/dashboard' },
@@ -42,14 +43,14 @@ export default function DashboardLayout({ children, isVerified = true }: Dashboa
                 </div>
                 <nav className="mt-[50px] flex-1 space-y-2">
                     {navItems.map((item) => (
-                        <div key={item.id} onClick={() => { router.push(item.path); setActiveItem(item.id); }}
+                        <div key={item.id} onClick={() => router.push(item.path)}
                             className={`cursor-pointer flex items-center gap-2 py-2 px-4 rounded-xl transition-colors ${activeItem === item.id ? 'bg-[#FFFFFF] text-[#525866] shadow-sm' : 'text-[#525866] hover:bg-[#FFFFFF] hover:text-[#525866]'}`}>
                             <item.icon fill={activeItem === item.id ? '#525866' : '#525866'} />
                             {item.name}
                         </div>
                     ))}
                     <div>
-                        <div onClick={() => { router.push('/analytics'); setActiveItem('analytics'); }} className={`cursor-pointer flex items-center gap-2 py-2 px-4 rounded-xl transition-colors ${activeItem === 'analytics' ? 'bg-[#FFFFFF] text-[#525866] shadow-sm' : 'text-[#525866] hover:bg-[#FFFFFF] hover:text-[#525866]'}`}>
+                        <div onClick={() => router.push('/analytics')} className={`cursor-pointer flex items-center gap-2 py-2 px-4 rounded-xl transition-colors ${activeItem === 'analytics' ? 'bg-[#FFFFFF] text-[#525866] shadow-sm' : 'text-[#525866] hover:bg-[#FFFFFF] hover:text-[#525866]'}`}>
                             <AnalyticsIcon fill={activeItem === 'analytics' ? '#525866' : '#525866'} />
                             Analytics
                         </div>
@@ -58,13 +59,13 @@ export default function DashboardLayout({ children, isVerified = true }: Dashboa
                 <nav className="mb-5 space-y-2">
                     {!isVerified && <SidebarVerificationCard />}
                     <div>
-                        <div onClick={() => router.push('/settings')} className="cursor-pointer flex items-center gap-2 py-2 px-4 text-[#525866] hover:bg-[#FFFFFF] hover:text-[#525866] rounded-xl transition-colors">
+                        <div onClick={() => router.push('/settings')} className={`cursor-pointer flex items-center gap-2 py-2 px-4 rounded-xl transition-colors ${activeItem === 'settings' ? 'bg-[#FFFFFF] text-[#525866] shadow-sm' : 'text-[#525866] hover:bg-[#FFFFFF] hover:text-[#525866]'}`}>
                             <SettingsIcon />
                             Settings
                         </div>
                     </div>
                     <div>
-                        <div onClick={() => router.push('/support')} className="cursor-pointer flex items-center gap-2 py-2 px-4 text-[#525866] hover:bg-[#FFFFFF] hover:text-[#525866] rounded-xl transition-colors">
+                        <div onClick={() => router.push('/support')} className={`cursor-pointer flex items-center gap-2 py-2 px-4 rounded-xl transition-colors ${activeItem === 'support' ? 'bg-[#FFFFFF] text-[#525866] shadow-sm' : 'text-[#525866] hover:bg-[#FFFFFF] hover:text-[#525866]'}`}>
                             <SupportIcon />
                             Support
                         </div>
@@ -86,15 +87,20 @@ export default function DashboardLayout({ children, isVerified = true }: Dashboa
             </div>
 
             {/* Mobile Bottom Navigation */}
-            <div className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-[#E2E4E9] px-4 py-2 z-50">
-                <div className="flex justify-between items-center">
-                    {navItems.map((item) => (
-                        <div key={item.id} onClick={() => { router.push(item.path); setActiveItem(item.id); }}
-                            className="flex flex-col items-center justify-center gap-1 p-2">
-                            <item.icon fill={activeItem === item.id ? '#0A0D14' : '#525866'} />
-                            {/* Optional: Show label on mobile or keep it icon-only for cleaner look. keeping icon-only for now or very small text. */}
-                        </div>
-                    ))}
+            <div className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-[#E2E4E9] px-2 py-1 z-50" style={{ paddingBottom: 'max(4px, env(safe-area-inset-bottom))' }}>
+                <div className="flex justify-around items-center">
+                    {navItems.map((item) => {
+                        const isActive = activeItem === item.id;
+                        return (
+                            <div key={item.id} onClick={() => router.push(item.path)}
+                                className="flex flex-col items-center justify-center gap-0.5 py-1.5 px-2 cursor-pointer transition-colors">
+                                <item.icon fill={isActive ? '#0A0D14' : '#868C98'} />
+                                <span className={`text-[10px] font-medium ${isActive ? 'text-[#0A0D14]' : 'text-[#868C98]'}`}>
+                                    {item.name}
+                                </span>
+                            </div>
+                        );
+                    })}
                 </div>
             </div>
         </div>
